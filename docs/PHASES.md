@@ -8,8 +8,8 @@
 | F2 | Auth + RBAC (JWT + refresh rotativo + lockout + roles + auditoría base) | ✅ |
 | F3 | Núcleo clínico: médicos, disponibilidad, slots, citas (máquina de estados) | ✅ |
 | F4 | Historia clínica + recetas + notificaciones + dashboards + seed completo | ✅ |
-| F5 | Frontend base (scaffold, tema Material, i18n EN/ES, auth UI, shell) | ⬜ |
-| F6 | Frontend features (dashboards, calendario, ficha, booking, admin) + E2E | ⬜ |
+| F5 | Frontend base (scaffold, design system, i18n EN/ES, auth UI, shell) | ✅ |
+| F6 | Frontend features (dashboards, calendario, ficha, booking, admin) + E2E | ✅ 19/19 Playwright, 0 errores consola |
 | F7 | Pulido y entrega (about, README, TECHNICAL, CI, deploy Azure+Pages, card) | ⬜ |
 
 ---
@@ -129,6 +129,7 @@
 
 ## Log
 - 2026-06-12 · Repo creado. Requerimientos, modelo de datos, API y plan de 7 fases definidos (project-init).
+- 2026-06-12 · F5+F6 ✅ Angular 20 (signals, lazy routes, zoneless-ready) con design system SCSS propio fiel al mockup (decisión: Material sustituido — documentado en /about). Core: i18n EN/ES tipado a mano, AuthService con refresh rotativo, interceptor 401-retry, guards por rol con `withComponentInputBinding`. Features: dashboards por rol (timeline del médico del mockup), citas con acciones por rol + modal de cancelación, booking 3 pasos con slots reales, calendario semanal L–V, búsqueda paginada de pacientes (debounce), ficha con tabs + vitals sidebar + formularios de consulta/receta + firma, auditoría con filtros, campana de notificaciones, /about público bilingüe. **Verificación Playwright: 19/19 PASS, 0 errores de consola** (flujos doctor/paciente/admin completos, RBAC visual, i18n y sesión persistentes). Fixes: CORS 4200, rate limit /auth 10→30/min (cada reload de SPA refresca token), withComponentInputBinding faltante.
 - 2026-06-12 · F1 ✅ Solución .NET 9 + Domain completo + EF Core + migración InitialCreate aplicada a SQL local + 36 tests de dominio.
 - 2026-06-12 · F2 ✅ AuthService (register paciente con PT-code, login con lockout, refresh rotativo, logout idempotente), JwtTokenService+PasswordHasher (Identity PBKDF2), ProblemDetails global, Serilog, rate limiting /auth, CORS. Controllers Auth+Me. 10 tests Application (SQLite in-memory) + smoke E2E real contra SQL local (200/401 correctos). 46 tests totales.
 - 2026-06-12 · F3 ✅ DoctorService (listado, disponibilidad semanal con validación de solapes, slots calculados), SlotCalculator puro, AppointmentService (book con doble verificación en transacción, confirm/complete/cancel/no-show/reschedule con RBAC por Actor, listado paginado por rol). ActorResolver en Api. Controllers Doctors+Appointments. 20 tests nuevos (66 total). Nota: RowVersion con default estático en SQLite (tests).

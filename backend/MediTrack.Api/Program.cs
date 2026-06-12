@@ -55,7 +55,7 @@ try
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
     });
 
     builder.Services.AddCors(options => options.AddPolicy("frontend", policy => policy

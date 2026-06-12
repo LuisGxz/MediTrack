@@ -4,7 +4,7 @@
 
 | Fase | Alcance | Estado |
 |------|---------|--------|
-| F1 | Fundaciones backend (solución, Domain, EF Core, migración, seed catálogos) | ⬜ |
+| F1 | Fundaciones backend (solución, Domain, EF Core, migración, seed catálogos) | ✅ |
 | F2 | Auth + RBAC (JWT + refresh rotativo + lockout + roles + auditoría base) | ⬜ |
 | F3 | Núcleo clínico: médicos, disponibilidad, slots, citas (máquina de estados) | ⬜ |
 | F4 | Historia clínica + recetas + notificaciones + dashboards + seed completo | ⬜ |
@@ -28,7 +28,7 @@
 - [ ] AccessAuditLog sin SaveChanges de update/delete posible desde la app (entidad append-only)
 - [ ] Tests de dominio: transiciones válidas/inválidas de AppointmentStatus
 
-**Completion notes**: <!-- filled when done -->
+**Completion notes**: Solución de 5 proyectos (Domain/Application/Infrastructure/Api/Domain.Tests), paquetes EF 9.0.15. Domain con máquina de estados de Appointment (ctor de dominio + ctor privado EF), Prescription inmutable tras Sign, lockout en User, AccessAuditLog init-only + guard en `SaveChangesAsync` que rechaza Modified/Deleted. 36 tests verdes. Migración `InitialCreate` aplicada a SQL local (12 tablas). `IAppDbContext`+`IClock`+`PagedResult` en Application. Api mínima con `/health` y DbContext registrado.
 
 ## Phase 2: Auth + RBAC ⬜
 **Goal**: Registro/login/refresh/logout con lockout, roles en JWT y políticas de autorización por rol listas para los endpoints clínicos.
@@ -129,6 +129,7 @@
 
 ## Log
 - 2026-06-12 · Repo creado. Requerimientos, modelo de datos, API y plan de 7 fases definidos (project-init).
+- 2026-06-12 · F1 ✅ Solución .NET 9 + Domain completo + EF Core + migración InitialCreate aplicada a SQL local + 36 tests de dominio.
 
 ## Cómo correr (dev) <!-- se completa en F1/F5 -->
 - DB: SQL Server local, Windows auth (`Server=localhost;Database=MediTrack;Trusted_Connection=True;TrustServerCertificate=True`).

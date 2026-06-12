@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Frontend
+node_modules/
+dist/
+.angular/
+
+# Local secrets / env
+*.local
+.env
+appsettings.Production.json
+
+# OS
+Thumbs.db
+.DS_Store

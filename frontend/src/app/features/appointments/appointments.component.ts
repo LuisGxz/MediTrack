@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { apiErrorMessages } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
@@ -65,7 +66,7 @@ type State = 'loading' | 'ready' | 'error';
                       <button class="btn btn-outline btn-sm" (click)="complete(a)">{{ lang.t().appointments.complete }}</button>
                     }
                     @if ((a.status === 'Pending' || a.status === 'Confirmed') && isFuture(a)) {
-                      <button class="btn btn-sm cancel-btn" (click)="cancelTarget.set(a)">{{ lang.t().common.cancel }}</button>
+                      <button class="btn btn-sm cancel-btn" (click)="openCancel(a)">{{ lang.t().common.cancel }}</button>
                     }
                   </td>
                 </tr>
@@ -88,6 +89,9 @@ type State = 'loading' | 'ready' | 'error';
             <label for="creason">{{ lang.t().appointments.cancelReason }}</label>
             <textarea id="creason" [(ngModel)]="cancelReason"></textarea>
           </div>
+          @if (cancelErrors().length) {
+            <ul class="modal-error">@for (msg of cancelErrors(); track $index) { <li>{{ msg }}</li> }</ul>
+          }
           <div class="modal-actions">
             <button class="btn btn-outline" (click)="cancelTarget.set(null)">{{ lang.t().common.back }}</button>
             <button class="btn btn-danger" [disabled]="!cancelReason.trim()" (click)="cancel(target)">
@@ -108,6 +112,7 @@ type State = 'loading' | 'ready' | 'error';
     .overlay { position: fixed; inset: 0; background: rgb(15 23 42 / 0.4); display: grid; place-items: center; z-index: 60; padding: 16px; }
     .modal { width: 100%; max-width: 440px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    .modal-error { color: var(--rose-600); font-size: 13px; font-weight: 600; margin: 0 0 8px; padding-left: 18px; }
   `
 })
 export class AppointmentsComponent {
@@ -121,6 +126,7 @@ export class AppointmentsComponent {
   protected readonly status = signal('');
   protected readonly page = signal(1);
   protected readonly cancelTarget = signal<AppointmentDto | null>(null);
+  protected readonly cancelErrors = signal<string[]>([]);
   protected cancelReason = '';
 
   constructor() {
@@ -158,14 +164,20 @@ export class AppointmentsComponent {
     this.api.completeAppointment(a.id).subscribe({ next: () => this.load(), error: () => this.state.set('error') });
   }
 
+  protected openCancel(a: AppointmentDto): void {
+    this.cancelErrors.set([]);
+    this.cancelTarget.set(a);
+  }
+
   protected cancel(a: AppointmentDto): void {
+    this.cancelErrors.set([]);
     this.api.cancelAppointment(a.id, this.cancelReason.trim()).subscribe({
       next: () => {
         this.cancelTarget.set(null);
         this.cancelReason = '';
         this.load();
       },
-      error: () => this.state.set('error')
+      error: e => this.cancelErrors.set(apiErrorMessages(e, this.lang.t().common.error))
     });
   }
 }

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { apiErrorMessages } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { LanguageService } from '../../core/language.service';
 import { DoctorDto, SlotDto } from '../../core/models';
@@ -258,7 +259,7 @@ export class BookComponent {
       next: () => { this.busy.set(false); this.done.set(true); },
       error: (e) => {
         this.busy.set(false);
-        this.error.set(e?.error?.detail ?? this.lang.t().book.errorFallback);
+        this.error.set(apiErrorMessages(e, this.lang.t().book.errorFallback).join(' · '));
       }
     });
   }

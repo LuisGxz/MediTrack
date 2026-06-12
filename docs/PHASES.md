@@ -135,6 +135,9 @@
 - 2026-06-12 · F3 ✅ DoctorService (listado, disponibilidad semanal con validación de solapes, slots calculados), SlotCalculator puro, AppointmentService (book con doble verificación en transacción, confirm/complete/cancel/no-show/reschedule con RBAC por Actor, listado paginado por rol). ActorResolver en Api. Controllers Doctors+Appointments. 20 tests nuevos (66 total). Nota: RowVersion con default estático en SQLite (tests).
 - 2026-06-12 · F4 ✅ RecordService+PrescriptionService auditados vía IAuditWriter (regla clave: Admin 403 en datos clínicos, doctor solo pacientes que trata, paciente solo lectura propia), PatientService paginado, NotificationService (eventos de cita EN/ES), DashboardService por rol, AuditQueryService (admin), ReminderBackgroundService idempotente (15 min, ventana 24 h) + DevEmailSender, DemoDataSeeder determinista (4 médicos, 24 pacientes, ~175 citas, historias/recetas/auditoría coherentes). 8 tests críticos nuevos (74 total). Smoke E2E completo contra SQL local: dashboards con KPIs, búsqueda, historia, 403 de admin y de doctor-en-auditoría, slots, notificaciones.
 
+## Post-entrega
+- 2026-06-12 · Fix UX (feedback del usuario): los 400 de validación mostraban el fallback genérico. Nuevo `core/api-error.ts` (`apiErrorMessages`: aplana `errors` por campo del ProblemDetails) aplicado en consulta/receta/registro/login/booking/cancelación + min/max en inputs de vitals. Verificado en navegador: los 3 mensajes de vitals inválidos se listan en el modal y este queda abierto. Estándar añadido a la sección 2 del doc maestro.
+
 ## ✅ Entrega completada (2026-06-12) — DEMO FULL EN VIVO
 - Repo: https://github.com/LuisGxz/MediTrack (CI verde: backend build+74 tests, frontend build).
 - Frontend: GitHub Pages — https://luisgxz.github.io/MediTrack/about (deploy-pages.yml inyecta `window.MEDITRACK_API_BASE`; SPA fallback 404.html; el status 404 en rutas profundas es normal en Pages).

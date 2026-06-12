@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { apiErrorMessages } from '../../core/api-error';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
@@ -182,13 +183,15 @@ type State = 'loading' | 'ready' | 'error' | 'forbidden';
               <div class="field"><label>{{ lang.t().recordForm.diagnosis }} ({{ lang.t().common.optional }})</label><input [(ngModel)]="rec.diagnosis"></div>
               <p class="side-title">{{ lang.t().recordForm.vitalsSection }}</p>
               <div class="vit-grid">
-                <div class="field"><label>{{ lang.t().recordForm.bpSys }}</label><input type="number" [(ngModel)]="rec.bpSystolic"></div>
-                <div class="field"><label>{{ lang.t().recordForm.bpDia }}</label><input type="number" [(ngModel)]="rec.bpDiastolic"></div>
-                <div class="field"><label>{{ lang.t().recordForm.heartRate }}</label><input type="number" [(ngModel)]="rec.heartRate"></div>
-                <div class="field"><label>{{ lang.t().recordForm.weightKg }}</label><input type="number" [(ngModel)]="rec.weightKg"></div>
-                <div class="field"><label>{{ lang.t().recordForm.spo2 }}</label><input type="number" [(ngModel)]="rec.spO2"></div>
+                <div class="field"><label>{{ lang.t().recordForm.bpSys }}</label><input type="number" min="50" max="300" [(ngModel)]="rec.bpSystolic"></div>
+                <div class="field"><label>{{ lang.t().recordForm.bpDia }}</label><input type="number" min="30" max="200" [(ngModel)]="rec.bpDiastolic"></div>
+                <div class="field"><label>{{ lang.t().recordForm.heartRate }}</label><input type="number" min="20" max="300" [(ngModel)]="rec.heartRate"></div>
+                <div class="field"><label>{{ lang.t().recordForm.weightKg }}</label><input type="number" min="1" max="500" [(ngModel)]="rec.weightKg"></div>
+                <div class="field"><label>{{ lang.t().recordForm.spo2 }}</label><input type="number" min="50" max="100" [(ngModel)]="rec.spO2"></div>
               </div>
-              @if (error()) { <p class="error">{{ error() }}</p> }
+              @if (errors().length) {
+                <ul class="error">@for (msg of errors(); track $index) { <li>{{ msg }}</li> }</ul>
+              }
               <div class="modal-actions">
                 <button class="btn btn-outline" (click)="recordFormOpen.set(false)">{{ lang.t().common.cancel }}</button>
                 <button class="btn btn-primary" [disabled]="!rec.title.trim() || !rec.notes.trim() || busy()" (click)="saveRecord()">
@@ -216,7 +219,9 @@ type State = 'loading' | 'ready' | 'error' | 'forbidden';
                 </div>
               }
               <button class="btn btn-outline btn-sm" (click)="addRxItem()">{{ lang.t().rxForm.addItem }}</button>
-              @if (error()) { <p class="error">{{ error() }}</p> }
+              @if (errors().length) {
+                <ul class="error">@for (msg of errors(); track $index) { <li>{{ msg }}</li> }</ul>
+              }
               <div class="modal-actions">
                 <button class="btn btn-outline" (click)="rxFormOpen.set(false)">{{ lang.t().common.cancel }}</button>
                 <button class="btn btn-primary" [disabled]="!rxValid() || busy()" (click)="saveRx()">
@@ -276,7 +281,8 @@ type State = 'loading' | 'ready' | 'error' | 'forbidden';
     .rx-row { display: grid; grid-template-columns: 2fr 1fr 1.4fr 0.7fr auto; gap: 0 10px; align-items: end; }
     .rx-row .rm { margin-bottom: 14px; }
     @media (max-width: 640px) { .rx-row { grid-template-columns: 1fr 1fr; } }
-    .error { color: var(--rose-600); font-size: 13px; font-weight: 600; margin: 6px 0; }
+    .error { color: var(--rose-600); font-size: 13px; font-weight: 600; margin: 6px 0; padding-left: 18px; }
+    .error li { margin: 2px 0; }
   `
 })
 export class PatientDetailComponent {
@@ -292,7 +298,7 @@ export class PatientDetailComponent {
   protected readonly records = signal<RecordEntryDto[]>([]);
   protected readonly prescriptions = signal<PrescriptionDto[]>([]);
   protected readonly busy = signal(false);
-  protected readonly error = signal<string | null>(null);
+  protected readonly errors = signal<string[]>([]);
   protected readonly recordFormOpen = signal(false);
   protected readonly rxFormOpen = signal(false);
 
@@ -359,7 +365,7 @@ export class PatientDetailComponent {
 
   protected saveRecord(): void {
     this.busy.set(true);
-    this.error.set(null);
+    this.errors.set([]);
     const vitals = {
       bpSystolic: this.rec.bpSystolic, bpDiastolic: this.rec.bpDiastolic,
       heartRate: this.rec.heartRate, weightKg: this.rec.weightKg, spO2: this.rec.spO2
@@ -381,7 +387,7 @@ export class PatientDetailComponent {
       },
       error: e => {
         this.busy.set(false);
-        this.error.set(e?.error?.detail ?? this.lang.t().recordForm.errorFallback);
+        this.errors.set(apiErrorMessages(e, this.lang.t().recordForm.errorFallback));
       }
     });
   }
@@ -390,7 +396,7 @@ export class PatientDetailComponent {
     const latest = this.records()[0];
     if (!latest) return;
     this.busy.set(true);
-    this.error.set(null);
+    this.errors.set([]);
 
     const items: PrescriptionItemDto[] = this.rxItems.map(i => ({
       drugName: i.drugName.trim(), dose: i.dose.trim(), frequency: i.frequency.trim(),
@@ -407,7 +413,7 @@ export class PatientDetailComponent {
       },
       error: e => {
         this.busy.set(false);
-        this.error.set(e?.error?.detail ?? this.lang.t().rxForm.errorFallback);
+        this.errors.set(apiErrorMessages(e, this.lang.t().rxForm.errorFallback));
       }
     });
   }

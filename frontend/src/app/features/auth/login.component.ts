@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { apiErrorMessages } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { LangToggleComponent } from '../../shared/lang-toggle.component';
@@ -104,8 +105,7 @@ export class LoginComponent {
       await this.auth.login(email, password);
       this.router.navigate(['/dashboard']);
     } catch (e: unknown) {
-      const detail = (e as { error?: { detail?: string } })?.error?.detail;
-      this.error.set(detail ?? this.lang.t().login.errorFallback);
+      this.error.set(apiErrorMessages(e, this.lang.t().login.errorFallback).join(' · '));
     } finally {
       clearTimeout(slowTimer);
       this.slow.set(false);

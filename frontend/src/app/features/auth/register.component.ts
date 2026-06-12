@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { apiErrorMessages } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { LanguageService } from '../../core/language.service';
 import { LangToggleComponent } from '../../shared/lang-toggle.component';
@@ -41,7 +42,9 @@ import { LangToggleComponent } from '../../shared/lang-toggle.component';
             <input id="phone" type="tel" formControlName="phone" autocomplete="tel">
           </div>
 
-          @if (error()) { <p class="error">{{ error() }}</p> }
+          @if (errors().length) {
+            <ul class="error">@for (msg of errors(); track $index) { <li>{{ msg }}</li> }</ul>
+          }
 
           <button class="btn btn-primary full" type="submit" [disabled]="form.invalid || busy()">
             {{ busy() ? lang.t().register.creating : lang.t().register.create }}
@@ -62,7 +65,8 @@ import { LangToggleComponent } from '../../shared/lang-toggle.component';
     .logo { display: grid; place-items: center; width: 42px; height: 42px; background: var(--trust-600); border-radius: 12px; font-size: 21px; }
     .tagline { color: var(--ink-dim); font-size: 14px; margin-bottom: 20px; }
     .full { width: 100%; margin-top: 6px; }
-    .error { color: var(--rose-600); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+    .error { color: var(--rose-600); font-size: 13px; font-weight: 600; margin: 0 0 10px; padding-left: 18px; }
+    .error li { margin: 2px 0; }
     .alt { font-size: 13px; color: var(--ink-soft); margin-top: 16px; text-align: center; }
   `
 })
@@ -81,12 +85,12 @@ export class RegisterComponent {
   });
 
   protected readonly busy = signal(false);
-  protected readonly error = signal<string | null>(null);
+  protected readonly errors = signal<string[]>([]);
 
   protected async submit(): Promise<void> {
     if (this.form.invalid) return;
     this.busy.set(true);
-    this.error.set(null);
+    this.errors.set([]);
 
     try {
       const value = this.form.getRawValue();
@@ -99,8 +103,7 @@ export class RegisterComponent {
       });
       this.router.navigate(['/dashboard']);
     } catch (e: unknown) {
-      const detail = (e as { error?: { detail?: string } })?.error?.detail;
-      this.error.set(detail ?? this.lang.t().register.errorFallback);
+      this.errors.set(apiErrorMessages(e, this.lang.t().register.errorFallback));
     } finally {
       this.busy.set(false);
     }

@@ -31,6 +31,7 @@ Demo: `doctor@meditrack.dev` · `patient@meditrack.dev` · `admin@meditrack.dev`
 
 ## Convenciones
 - TS estricto, sin `any`. Estados loading/empty/error en toda vista.
+- **Errores de formulario siempre legibles**: parsear ProblemDetails con `core/api-error.ts` (`apiErrorMessages`) y listar los mensajes por campo en el formulario — nunca un fallback genérico si el server explicó el porqué. Inputs con min/max espejando las reglas del server.
 - **i18n EN/ES a mano** (objetos tipados, patrón FinPulse `core/i18n.ts`); toggle en TODAS las pantallas; nunca traducción automática.
 - Paginación server-side `{items,page,pageSize,total}` en listados.
 - Tests del dominio crítico: slots/solapes, estados de cita, RBAC, auditoría, firma de recetas.

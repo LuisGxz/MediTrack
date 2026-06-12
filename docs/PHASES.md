@@ -10,7 +10,7 @@
 | F4 | Historia clínica + recetas + notificaciones + dashboards + seed completo | ✅ |
 | F5 | Frontend base (scaffold, design system, i18n EN/ES, auth UI, shell) | ✅ |
 | F6 | Frontend features (dashboards, calendario, ficha, booking, admin) + E2E | ✅ 19/19 Playwright, 0 errores consola |
-| F7 | Pulido y entrega (about, README, TECHNICAL, CI, deploy Azure+Pages, card) | ⬜ |
+| F7 | Pulido y entrega (about, README, TECHNICAL, CI, deploy Azure+Pages, card) | ✅ DEMO FULL EN VIVO |
 
 ---
 
@@ -135,6 +135,15 @@
 - 2026-06-12 · F3 ✅ DoctorService (listado, disponibilidad semanal con validación de solapes, slots calculados), SlotCalculator puro, AppointmentService (book con doble verificación en transacción, confirm/complete/cancel/no-show/reschedule con RBAC por Actor, listado paginado por rol). ActorResolver en Api. Controllers Doctors+Appointments. 20 tests nuevos (66 total). Nota: RowVersion con default estático en SQLite (tests).
 - 2026-06-12 · F4 ✅ RecordService+PrescriptionService auditados vía IAuditWriter (regla clave: Admin 403 en datos clínicos, doctor solo pacientes que trata, paciente solo lectura propia), PatientService paginado, NotificationService (eventos de cita EN/ES), DashboardService por rol, AuditQueryService (admin), ReminderBackgroundService idempotente (15 min, ventana 24 h) + DevEmailSender, DemoDataSeeder determinista (4 médicos, 24 pacientes, ~175 citas, historias/recetas/auditoría coherentes). 8 tests críticos nuevos (74 total). Smoke E2E completo contra SQL local: dashboards con KPIs, búsqueda, historia, 403 de admin y de doctor-en-auditoría, slots, notificaciones.
 
-## Cómo correr (dev) <!-- se completa en F1/F5 -->
+## ✅ Entrega completada (2026-06-12) — DEMO FULL EN VIVO
+- Repo: https://github.com/LuisGxz/MediTrack (CI verde: backend build+74 tests, frontend build).
+- Frontend: GitHub Pages — https://luisgxz.github.io/MediTrack/about (deploy-pages.yml inyecta `window.MEDITRACK_API_BASE`; SPA fallback 404.html; el status 404 en rutas profundas es normal en Pages).
+- **Backend: Azure** — https://meditrack-api-luisgxz.azurewebsites.net (App Service F1 Linux `meditrack-api-luisgxz` + Azure SQL serverless tier gratuito `meditrack-db-luisgxz/MediTrack`, rg `meditrack-rg`, centralus). Migraciones+seed al arrancar (`SeedDemoData=true`). Secretos en app settings; copia local en `meditrack/.azure-secrets.local` (gitignored).
+- E2E verificado EN PRODUCCIÓN: /about live → login doctor → dashboard con KPIs → tabla de pacientes (19 filas) desde Pages contra Azure.
+- E2E local Playwright: 19/19 PASS, 0 errores de consola (flujos doctor/paciente/admin, booking 3 pasos, RBAC visual, i18n, F5-sesión).
+- Card MediTrack en `website/src/data/site.ts` (pusheado, Pages del portfolio rebuilding).
+- ⚠️ Cold start F1 + SQL serverless: primera carga ~30-60 s (el login lo avisa).
+
+## Cómo correr (dev)
 - DB: SQL Server local, Windows auth (`Server=localhost;Database=MediTrack;Trusted_Connection=True;TrustServerCertificate=True`).
 - Demo: doctor@meditrack.dev · patient@meditrack.dev · admin@meditrack.dev / `Demo1234!`

@@ -82,6 +82,9 @@ try
     {
         var dbContext = scope.ServiceProvider.GetRequiredService<MediTrack.Infrastructure.Persistence.MediTrackDbContext>();
         await dbContext.Database.MigrateAsync();
+
+        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("SeedDemoData"))
+            await scope.ServiceProvider.GetRequiredService<MediTrack.Infrastructure.Seed.DemoDataSeeder>().SeedAsync();
     }
 
     app.MapHealthChecks("/health");

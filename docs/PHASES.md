@@ -7,7 +7,7 @@
 | F1 | Fundaciones backend (solución, Domain, EF Core, migración, seed catálogos) | ✅ |
 | F2 | Auth + RBAC (JWT + refresh rotativo + lockout + roles + auditoría base) | ✅ |
 | F3 | Núcleo clínico: médicos, disponibilidad, slots, citas (máquina de estados) | ✅ |
-| F4 | Historia clínica + recetas + notificaciones + dashboards + seed completo | ⬜ |
+| F4 | Historia clínica + recetas + notificaciones + dashboards + seed completo | ✅ |
 | F5 | Frontend base (scaffold, tema Material, i18n EN/ES, auth UI, shell) | ⬜ |
 | F6 | Frontend features (dashboards, calendario, ficha, booking, admin) + E2E | ⬜ |
 | F7 | Pulido y entrega (about, README, TECHNICAL, CI, deploy Azure+Pages, card) | ⬜ |
@@ -132,6 +132,7 @@
 - 2026-06-12 · F1 ✅ Solución .NET 9 + Domain completo + EF Core + migración InitialCreate aplicada a SQL local + 36 tests de dominio.
 - 2026-06-12 · F2 ✅ AuthService (register paciente con PT-code, login con lockout, refresh rotativo, logout idempotente), JwtTokenService+PasswordHasher (Identity PBKDF2), ProblemDetails global, Serilog, rate limiting /auth, CORS. Controllers Auth+Me. 10 tests Application (SQLite in-memory) + smoke E2E real contra SQL local (200/401 correctos). 46 tests totales.
 - 2026-06-12 · F3 ✅ DoctorService (listado, disponibilidad semanal con validación de solapes, slots calculados), SlotCalculator puro, AppointmentService (book con doble verificación en transacción, confirm/complete/cancel/no-show/reschedule con RBAC por Actor, listado paginado por rol). ActorResolver en Api. Controllers Doctors+Appointments. 20 tests nuevos (66 total). Nota: RowVersion con default estático en SQLite (tests).
+- 2026-06-12 · F4 ✅ RecordService+PrescriptionService auditados vía IAuditWriter (regla clave: Admin 403 en datos clínicos, doctor solo pacientes que trata, paciente solo lectura propia), PatientService paginado, NotificationService (eventos de cita EN/ES), DashboardService por rol, AuditQueryService (admin), ReminderBackgroundService idempotente (15 min, ventana 24 h) + DevEmailSender, DemoDataSeeder determinista (4 médicos, 24 pacientes, ~175 citas, historias/recetas/auditoría coherentes). 8 tests críticos nuevos (74 total). Smoke E2E completo contra SQL local: dashboards con KPIs, búsqueda, historia, 403 de admin y de doctor-en-auditoría, slots, notificaciones.
 
 ## Cómo correr (dev) <!-- se completa en F1/F5 -->
 - DB: SQL Server local, Windows auth (`Server=localhost;Database=MediTrack;Trusted_Connection=True;TrustServerCertificate=True`).

@@ -22,6 +22,11 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasherService, PasswordHasherService>();
         services.AddSingleton<IClock, Clock>();
 
+        services.AddScoped<IAuditWriter, Audit.AuditWriter>();
+        services.AddSingleton<IEmailSender, Notifications.DevEmailSender>();
+        services.AddHostedService<Notifications.ReminderBackgroundService>();
+        services.AddScoped<Seed.DemoDataSeeder>();
+
         return services;
     }
 }

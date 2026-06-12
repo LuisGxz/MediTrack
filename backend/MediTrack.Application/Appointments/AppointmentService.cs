@@ -3,6 +3,7 @@ using MediTrack.Application.Common;
 using MediTrack.Application.Common.Exceptions;
 using MediTrack.Application.Common.Interfaces;
 using MediTrack.Application.Doctors;
+using MediTrack.Application.Notifications;
 using MediTrack.Domain.Entities;
 using MediTrack.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -138,6 +139,7 @@ public class AppointmentService(IAppDbContext db, DoctorService doctors, IClock 
             throw new ForbiddenException("Doctors can only confirm their own appointments.");
 
         appointment.Confirm();
+        StageNotifications(NotificationType.AppointmentConfirmed, appointment);
         await db.SaveChangesAsync(ct);
         return await GetAsync(actor, id, ct);
     }
@@ -161,6 +163,7 @@ public class AppointmentService(IAppDbContext db, DoctorService doctors, IClock 
         EnsureCanAccess(actor, appointment);
 
         appointment.Cancel(request.Reason, clock.UtcNow);
+        StageNotifications(NotificationType.AppointmentCancelled, appointment);
         await db.SaveChangesAsync(ct);
         return await GetAsync(actor, id, ct);
     }
@@ -195,13 +198,30 @@ public class AppointmentService(IAppDbContext db, DoctorService doctors, IClock 
             throw new ConflictException("The selected time is not an available slot for this doctor.");
 
         appointment.Reschedule(newStartUtc, clock.UtcNow);
+        StageNotifications(NotificationType.AppointmentRescheduled, appointment);
         await db.SaveChangesAsync(ct);
         return await GetAsync(actor, id, ct);
     }
 
     private async Task<Appointment> LoadForWriteAsync(Guid id, CancellationToken ct) =>
-        await db.Appointments.FirstOrDefaultAsync(a => a.Id == id, ct)
+        await db.Appointments
+            .Include(a => a.Patient!).ThenInclude(p => p.User)
+            .Include(a => a.Doctor!).ThenInclude(d => d.User)
+            .FirstOrDefaultAsync(a => a.Id == id, ct)
             ?? throw new NotFoundException("Appointment not found.");
+
+    private void StageNotifications(NotificationType type, Appointment appointment)
+    {
+        if (appointment.Patient?.User is null || appointment.Doctor?.User is null)
+            return;
+        foreach (var notification in NotificationService.ForAppointmentEvent(
+            type, appointment,
+            appointment.Patient.User.Id, appointment.Doctor.User.Id,
+            appointment.Patient.User.FullName, appointment.Doctor.User.FullName))
+        {
+            db.Notifications.Add(notification);
+        }
+    }
 
     private static void EnsureCanAccess(Actor actor, Appointment appointment)
     {

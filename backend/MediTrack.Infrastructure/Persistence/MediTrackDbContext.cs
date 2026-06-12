@@ -47,5 +47,13 @@ public class MediTrackDbContext(DbContextOptions<MediTrackDbContext> options) : 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MediTrackDbContext).Assembly);
+
+        // SQLite (tests) has no rowversion: give the token a static default so inserts work.
+        if (Database.ProviderName?.Contains("Sqlite", StringComparison.Ordinal) == true)
+        {
+            modelBuilder.Entity<Appointment>().Property(a => a.RowVersion)
+                .ValueGeneratedNever()
+                .HasDefaultValue(new byte[8]);
+        }
     }
 }

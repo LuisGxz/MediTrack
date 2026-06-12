@@ -15,6 +15,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediTrack.Domain.Tests", "tests\MediTrack.Domain.Tests\MediTrack.Domain.Tests.csproj", "{69AA14FF-D25D-44D1-A573-C793D3F01F99}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediTrack.Application.Tests", "tests\MediTrack.Application.Tests\MediTrack.Application.Tests.csproj", "{4E3B594B-54F2-475E-8278-B1684C4FAB06}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,11 +87,24 @@ Global
 		{69AA14FF-D25D-44D1-A573-C793D3F01F99}.Release|x64.Build.0 = Release|Any CPU
 		{69AA14FF-D25D-44D1-A573-C793D3F01F99}.Release|x86.ActiveCfg = Release|Any CPU
 		{69AA14FF-D25D-44D1-A573-C793D3F01F99}.Release|x86.Build.0 = Release|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Debug|x64.Build.0 = Debug|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Debug|x86.Build.0 = Debug|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Release|x64.ActiveCfg = Release|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Release|x64.Build.0 = Release|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Release|x86.ActiveCfg = Release|Any CPU
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{69AA14FF-D25D-44D1-A573-C793D3F01F99} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{4E3B594B-54F2-475E-8278-B1684C4FAB06} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal
